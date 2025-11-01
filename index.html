@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProTrack - Government Productivity Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Initiating Digital Governance...</div>
+    </div>
+
+    <nav>
+        <div class="logo">ProTrack</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#problem">Challenge</a></li>
+            <li><a href="#features">Solution</a></li>
+            <li><a href="#impact">Impact</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button class="lang-toggle" onclick="toggleLanguage()">हिंदी</button>
+            <a href="login.html" class="nav-login-btn">Login</a>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-bg-blur"></div>
+        <div class="hero-content">
+            <h1 data-en="Transform Government Productivity" data-hi="सरकारी उत्पादकता बदलें">Transform Government Productivity</h1>
+            <p data-en="A comprehensive platform to set goals, track progress, and measure productivity at organizational, team, and individual levels under the e-Office framework." 
+               data-hi="ई-ऑफिस फ्रेमवर्क के तहत संगठनात्मक, टीम और व्यक्तिगत स्तरों पर लक्ष्य निर्धारित करने, प्रगति ट्रैक करने और उत्पादकता मापने के लिए एक व्यापक मंच।">
+                A comprehensive platform to set goals, track progress, and measure productivity at organizational, team, and individual levels under the e-Office framework.
+            </p>
+            <div class="cta-buttons">
+                <a href="login.html" class="btn btn-primary">Get Started</a>
+                <a href="#features" class="btn btn-secondary">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="problem-section" id="problem">
+        <div class="section-header">
+            <h2>The Challenge We're Solving</h2>
+            <p>Government offices face critical productivity challenges that hinder efficiency and accountability</p>
+        </div>
+        <div class="problem-grid">
+            <div class="problem-card" data-index="0">
+                <div class="problem-icon">📉</div>
+                <h3>Low Productivity</h3>
+                <p>Organizational, team, and individual productivity levels remain consistently low due to lack of structured monitoring systems.</p>
+            </div>
+            <div class="problem-card" data-index="1">
+                <div class="problem-icon">❌</div>
+                <h3>Lack of Clear Goals</h3>
+                <p>Absence of integrated systems to set clear objectives and benchmarks for success across different levels.</p>
+            </div>
+            <div class="problem-card" data-index="2">
+                <div class="problem-icon">📊</div>
+                <h3>Vague Tracking</h3>
+                <p>Current APAR system is subjective and doesn't provide continuous, data-driven transparency for measuring performance.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="features-section" id="features">
+        <div class="section-header">
+            <h2>Comprehensive Solution Features</h2>
+            <p>Our platform delivers powerful tools to revolutionize government office productivity</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card" data-index="0">
+                <div class="feature-number">1</div>
+                <h3>Role-Specific KPIs</h3>
+                <p>Standardized measurable parameters for different staff categories:</p>
+                <ul class="feature-list">
+                    <li>HQ staff: File disposal rate, turnaround time, quality metrics</li>
+                    <li>Field units: DPR quality, survey accuracy, project timelines</li>
+                </ul>
+            </div>
+            <div class="feature-card" data-index="1">
+                <div class="feature-number">2</div>
+                <h3>Weighted Scoring Model</h3>
+                <p>Quantify employee performance on a scale of 100 with separate weightages for measurable outputs and qualitative aspects like initiative, teamwork, and innovation.</p>
+            </div>
+            <div class="feature-card" data-index="2">
+                <div class="feature-number">3</div>
+                <h3>Real-Time Dashboards</h3>
+                <p>Integrated monitoring at HQ, Division, and Project levels to track ongoing tasks, milestones, and employee productivity continuously.</p>
+            </div>
+            <div class="feature-card" data-index="3">
+                <div class="feature-number">4</div>
+                <h3>Enhanced Accountability</h3>
+                <p>Hybrid model combining quantitative metrics with qualitative assessments, reducing subjectivity and enabling transparent, evidence-based evaluations.</p>
+            </div>
+            <div class="feature-card" data-index="4">
+                <div class="feature-number">5</div>
+                <h3>Employee Engagement</h3>
+                <p>Allow employees to view progress against defined goals, motivating them to take ownership of outcomes and improve performance.</p>
+            </div>
+            <div class="feature-card" data-index="5">
+                <div class="feature-number">6</div>
+                <h3>Work Proof Upload</h3>
+                <p>Employees can upload proof of work (documents, images, reports) which HR can verify and track for accurate performance measurement.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="impact-section" id="impact">
+        <div class="section-header">
+            <h2>Expected Impact & Benefits</h2>
+            <p>Transforming government operations through data-driven productivity management</p>
+        </div>
+        <div class="impact-grid">
+            <div class="impact-card" data-index="0">
+                <div class="impact-icon">🎯</div>
+                <h3>Transparency</h3>
+                <p>Complete visibility of productivity at all organizational levels</p>
+            </div>
+            <div class="impact-card" data-index="1">
+                <div class="impact-icon">📈</div>
+                <h3>Increased Productivity</h3>
+                <p>Structured tracking and automated monitoring boost efficiency</p>
+            </div>
+            <div class="impact-card" data-index="2">
+                <div class="impact-icon">💪</div>
+                <h3>Better Engagement</h3>
+                <p>Clear goals and gamification features motivate employees</p>
+            </div>
+            <div class="impact-card" data-index="3">
+                <div class="impact-icon">📊</div>
+                <h3>Data-Driven Decisions</h3>
+                <p>Real-time insights enable informed management decisions</p>
+            </div>
+            <div class="impact-card" data-index="4">
+                <div class="impact-icon">🇮🇳</div>
+                <h3>Digital India Vision</h3>
+                <p>Supporting paperless, efficient governance nationwide</p>
+            </div>
+            <div class="impact-card" data-index="5">
+                <div class="impact-icon">⚖️</div>
+                <h3>Fair Evaluations</h3>
+                <p>Objective metrics ensure equitable performance assessment</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>Ready to Transform Your Office?</h2>
+        <p>Join the revolution in government productivity management. Experience the future of efficient, transparent, and accountable governance.</p>
+        <a href="login.html" class="btn btn-primary">Start Your Journey</a>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 class="logo-footer">ProTrack</h3>
+                <p>Empowering government offices with intelligent productivity management</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#home">Home</a>
+                <a href="#problem">Challenge</a>
+                <a href="#features">Solution</a>
+                <a href="#impact">Impact</a>
+            </div>
+            <div class="footer-section">
+                <h3>Project Info</h3>
+                <p>Team: Tech Sprouts</p>
+                <p>SIH 2025 - Problem ID: SIH25250</p>
+                <p>Theme: Miscellaneous</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 ProTrack - Tech Sprouts | Smart India Hackathon 2025</p>
+        </div>
+    </footer>
+
+    <div class="scroll-top" id="scrollTop">↑</div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProTrack - Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .role-badge {
+            padding: 0.4rem 0.8rem;
+            background: #fef3c7;
+            color: #92400e;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        .employee-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 73px;
+            width: 260px;
+            height: calc(100vh - 73px);
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-item {
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .sidebar-item:hover {
+            background: #f8fafc;
+            color: #4f46e5;
+        }
+
+        .sidebar-item.active {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        /* Stats Overview */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .overview-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .overview-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .overview-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .overview-title {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .overview-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .overview-subtitle {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+        }
+
+        /* Department Cards */
+        .department-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .department-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        .department-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .dept-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .dept-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .dept-score {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #4f46e5;
+        }
+
+        .dept-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .metric {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        /* Employee Table */
+        .employee-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .search-box {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            width: 250px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #1e293b;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .employee-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .employee-name {
+            font-weight: 600;
+        }
+
+        .employee-id {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .score-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .score-high {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .score-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .score-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #4338ca;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 1rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .search-box {
+                width: 100%;
+                margin-top: 1rem;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <h1 class="logo">ProTrack</h1>
+                <span class="role-badge">Administrator</span>
+            </div>
+            <div class="header-right">
+                <div style="text-align: right;">
+                    <div style="font-weight: 600; font-size: 0.9rem;" id="adminName">Dr. Priya Sharma</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">HOD - Engineering</div>
+                </div>
+                <div class="employee-avatar" id="adminAvatar">PS</div>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li class="sidebar-item active">
+                <span>📊</span>
+                <span>Dashboard</span>
+            </li>
+            <li class="sidebar-item">
+                <span>👥</span>
+                <span>Employees</span>
+            </li>
+            <li class="sidebar-item">
+                <span>🏢</span>
+                <span>Departments</span>
+            </li>
+            <li class="sidebar-item">
+                <span>🎯</span>
+                <span>Goals & KPIs</span>
+            </li>
+            <li class="sidebar-item">
+                <span>📈</span>
+                <span>Analytics</span>
+            </li>
+            <li class="sidebar-item">
+                <span>📋</span>
+                <span>Reports</span>
+            </li>
+            <li class="sidebar-item">
+                <span>✅</span>
+                <span>Approvals</span>
+            </li>
+            <li class="sidebar-item">
+                <span>⚙️</span>
+                <span>Settings</span>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="overview-card">
+                <div class="overview-card-header">
+                   <div class="overview-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">👥</div>
+                </div>
+                <div class="overview-title">Total Employees</div>
+                <div class="overview-value">247</div>
+                <div class="overview-subtitle">Across 8 departments</div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-card-header">
+                    <div class="overview-icon" style="background: linear-gradient(135deg, #10b981, #059669);">📈</div>
+                </div>
+                <div class="overview-title">Avg. Performance</div>
+                <div class="overview-value">84.2%</div>
+                <div class="overview-subtitle">↑ 3.5% from last month</div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-card-header">
+                    <div class="overview-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">⏱</div>
+                </div>
+                <div class="overview-title">Pending Reviews</div>
+                <div class="overview-value">18</div>
+                <div class="overview-subtitle">Requires attention</div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-card-header">
+                    <div class="overview-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">🎯</div>
+                </div>
+                <div class="overview-title">Active Goals</div>
+                <div class="overview-value">156</div>
+                <div class="overview-subtitle">82% on track</div>
+            </div>
+        </div>
+
+        <!-- Department Performance -->
+        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: #1e293b;">Department Performance</h2>
+        <div class="department-grid">
+            <div class="department-card">
+                <div class="dept-header">
+                    <div class="dept-name">Engineering</div>
+                    <div class="dept-score">87</div>
+                </div>
+                <div class="dept-metrics">
+                    <div class="metric">
+                        <span class="metric-label">Employees</span>
+                        <span class="metric-value">42</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Tasks</span>
+                        <span class="metric-value">234</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Completion</span>
+                        <span class="metric-value">92%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Efficiency</span>
+                        <span class="metric-value">89%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="department-card">
+                <div class="dept-header">
+                    <div class="dept-name">Administration</div>
+                    <div class="dept-score">82</div>
+                </div>
+                <div class="dept-metrics">
+                    <div class="metric">
+                        <span class="metric-label">Employees</span>
+                        <span class="metric-value">38</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Tasks</span>
+                        <span class="metric-value">198</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Completion</span>
+                        <span class="metric-value">88%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Efficiency</span>
+                        <span class="metric-value">85%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="department-card">
+                <div class="dept-header">
+                    <div class="dept-name">Field Operations</div>
+                    <div class="dept-score">79</div>
+                </div>
+                <div class="dept-metrics">
+                    <div class="metric">
+                        <span class="metric-label">Employees</span>
+                        <span class="metric-value">56</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Tasks</span>
+                        <span class="metric-value">312</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Completion</span>
+                        <span class="metric-value">84%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Efficiency</span>
+                        <span class="metric-value">81%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Performers Table -->
+        <div class="employee-section">
+            <div class="section-header">
+                <h2 class="section-title">Top Performers This Month</h2>
+                <input type="text" class="search-box" placeholder="Search employees...">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th>Score</th>
+                        <th>Tasks</th>
+                        <th>Efficiency</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">RK</div>
+                                <div class="employee-details">
+                                    <span class="employee-name">Rajesh Kumar</span>
+                                    <span class="employee-id">EMP-2024-1847</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Engineering</td>
+                        <td><span class="score-badge score-high">92/100</span></td>
+                        <td>45 completed</td>
+                        <td>94%</td>
+                        <td><button class="action-btn">View Profile</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">AM</div>
+                                <div class="employee-details">
+                                    <span class="employee-name">Anita Mehta</span>
+                                    <span class="employee-id">EMP-2024-1523</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Administration</td>
+                        <td><span class="score-badge score-high">89/100</span></td>
+                        <td>38 completed</td>
+                        <td>91%</td>
+                        <td><button class="action-btn">View Profile</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">VS</div>
+                                <div class="employee-details">
+                                    <span class="employee-name">Vikram Singh</span>
+                                    <span class="employee-id">EMP-2024-1892</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Field Operations</td>
+                        <td><span class="score-badge score-high">87/100</span></td>
+                        <td>52 completed</td>
+                        <td>89%</td>
+                        <td><button class="action-btn">View Profile</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">SP</div>
+                                <div class="employee-details">
+                                    <span class="employee-name">Sneha Patel</span>
+                                    <span class="employee-id">EMP-2024-1764</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Engineering</td>
+                        <td><span class="score-badge score-medium">82/100</span></td>
+                        <td>41 completed</td>
+                        <td>85%</td>
+                        <td><button class="action-btn">View Profile</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- All Uploaded Proofs -->
+        <div class="employee-section">
+            <div class="section-header">
+                <h2 class="section-title">All Uploaded Work Proofs</h2>
+            </div>
+            <div id="filesTable">Loading...</div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        const session = JSON.parse(localStorage.getItem('wpp_session') || 'null');
+        if (!session || session.role !== 'hr') {
+            alert('Please log in as HR / Manager.');
+            location.href = 'login.html';
+        }
+
+        document.getElementById('adminName').textContent = session.name || 'Administrator';
+        document.getElementById('adminAvatar').textContent = (session.name || 'AD').substring(0, 2).toUpperCase();
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('wpp_session');
+            location.href = 'login.html';
+        });
+
+        function verifyFile(fid) {
+            const files = window._wpp.readFiles();
+            const idx = files.findIndex(x => x.id === fid);
+            if (idx === -1) return alert('Not found');
+            files[idx].verified = true;
+            window._wpp.writeFiles(files);
+            renderFiles();
+        }
+
+        function renderFiles() {
+            const container = document.getElementById('filesTable');
+            const files = window._wpp.readFiles();
+            if (files.length === 0) {
+                container.innerHTML = '<div style="color: #64748b;">No files uploaded yet.</div>';
+                return;
+            }
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"]/g, c => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+                }[c]));
+            }
+
+            const rows = files.map(f => `
+                <tr>
+                    <td>${escapeHtml(f.name)}</td>
+                    <td>${escapeHtml(f.uploader)}</td>
+                    <td>${escapeHtml(f.note || '')}</td>
+                    <td>${new Date(f.uploadedAt).toLocaleString()}</td>
+                    <td>${f.verified ? '<span class="badge">Verified</span>' : '<button onclick="verifyFile(\'' + f.id + '\')" class="action-btn">Mark Verified</button>'}</td>
+                    <td><button class="action-btn" onclick="window._wpp.downloadFile('${f.id}')">Download</button></td>
+                </tr>
+            `).join('');
+            container.innerHTML = '<table><thead><tr><th>File</th><th>Uploader</th><th>Note</th><th>Uploaded</th><th>Status</th><th>Action</th></tr></thead><tbody>' + rows + '</tbody></table>';
+        }
+
+        window.verifyFile = verifyFile;
+        renderFiles();
+    </script>
+</body>
+</html>

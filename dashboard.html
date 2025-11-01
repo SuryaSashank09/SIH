@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProTrack - Employee Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to br, #f8fafc, #e2e8f0);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .role-badge {
+            padding: 0.4rem 0.8rem;
+            background: #e0e7ff;
+            color: #4338ca;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .user-id {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 2rem;
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 1rem 0.5rem;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-tab.active {
+            color: #4f46e5;
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(to right, #4f46e5, #764ba2);
+            border-radius: 2px 2px 0 0;
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.15);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+        }
+
+        .stat-change.positive {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .stat-change.negative {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .stat-title {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .chart-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+        }
+
+        /* Activity Feed */
+        .activity-feed {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            transition: background 0.3s;
+        }
+
+        .activity-item:hover {
+            background: #f8fafc;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .activity-points {
+            padding: 0.25rem 0.75rem;
+            background: linear-gradient(to right, #4f46e5, #764ba2);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+            color: white;
+        }
+
+        .quick-actions h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .action-btn .icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-btn .label {
+            font-weight: 600;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .upload-section h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-upload {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #4f46e5, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(79, 70, 229, 0.4);
+        }
+
+        /* Uploads List */
+        .uploads-list {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .uploads-list h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #1e293b;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .btn-download {
+            padding: 0.5rem 1rem;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-download:hover {
+            background: #4338ca;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+        .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                padding: 1rem;
+            }
+
+            main {
+                padding: 1rem;
+            }
+
+            .nav-tabs {
+                padding: 0 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="logo">ProTrack</h1>
+                <span class="role-badge" id="roleBadge">HQ Staff</span>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Rajesh Kumar</div>
+                    <div class="user-id" id="userId">EMP-2024-1847</div>
+                </div>
+                <div class="user-avatar" id="userAvatar">RK</div>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" data-tab="overview">Overview</div>
+        <div class="nav-tab" data-tab="upload">Upload Work Proof</div>
+        <div class="nav-tab" data-tab="uploads">My Uploads</div>
+        <div class="nav-tab" data-tab="goals">Goals</div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Overview Tab -->
+        <div id="overview-content" class="tab-content active">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">🎯</div>
+                        <span class="stat-change positive">↑ 5.2%</span>
+                    </div>
+                    <div class="stat-title">Performance Score</div>
+                    <div class="stat-value">89/100</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">✓</div>
+                        <span class="stat-change positive">↑ 12.5%</span>
+                    </div>
+                    <div class="stat-title">Tasks Completed</div>
+                    <div class="stat-value">145</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">⏱</div>
+                        <span class="stat-change negative">↓ 8.3%</span>
+                    </div>
+                    <div class="stat-title">Avg. Response Time</div>
+                    <div class="stat-value">2.3h</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">🏆</div>
+                        <span class="stat-change positive">↑ 2</span>
+                    </div>
+                    <div class="stat-title">Rank in Division</div>
+                    <div class="stat-value">#3</div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Performance Trend</h2>
+                        <select class="chart-select">
+                            <option>Last Month</option>
+                            <option>Last Quarter</option>
+                            <option>Last Year</option>
+                        </select>
+                    </div>
+                    <canvas id="performanceChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Task Distribution</h2>
+                    </div>
+                    <canvas id="taskChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="activity-feed">
+                <h2 class="chart-title" style="margin-bottom: 1rem;">Recent Activities</h2>
+                
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: #dcfce7; color: #166534;">✓</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Project DPR submitted</div>
+                        <div class="activity-time">2 hours ago</div>
+                    </div>
+                    <div class="activity-points">+25</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: #e9d5ff; color: #6b21a8;">🎯</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Achieved monthly target</div>
+                        <div class="activity-time">1 day ago</div>
+                    </div>
+                    <div class="activity-points">+50</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: #dbeafe; color: #1e40af;">📋</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Quarterly review completed</div>
+                        <div class="activity-time">3 days ago</div>
+                    </div>
+                    <div class="activity-points">+15</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: #fed7aa; color: #92400e;">🏆</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Efficiency Expert badge earned</div>
+                        <div class="activity-time">1 week ago</div>
+                    </div>
+                    <div class="activity-points">+100</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="switchTab('upload')">
+                        <div class="icon">📤</div>
+                        <div class="label">Upload Proof</div>
+                    </button>
+                    <button class="action-btn" onclick="switchTab('uploads')">
+                        <div class="icon">📊</div>
+                        <div class="label">View Uploads</div>
+                    </button>
+                    <button class="action-btn" onclick="switchTab('goals')">
+                        <div class="icon">🎯</div>
+                        <div class="label">Set Goals</div>
+                    </button>
+                    <button class="action-btn">
+                        <div class="icon">💬</div>
+                        <div class="label">Team Chat</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Work Proof Tab -->
+        <div id="upload-content" class="tab-content">
+            <div class="upload-section">
+                <h2>Upload Work Proof</h2>
+                <p style="color: #64748b; margin-bottom: 1.5rem;">Upload files (images, pdf, docs). Files are stored locally for this demo and visible to HR.</p>
+                
+                <div class="form-group">
+                    <label for="fileInput">Choose file(s)</label>
+                    <input id="fileInput" type="file" multiple />
+                </div>
+
+                <div class="form-group">
+                    <label for="note">Notes (optional)</label>
+                    <input id="note" placeholder="Short description (e.g., task name, date)" />
+                </div>
+
+                <button id="uploadBtn" class="btn-upload">Upload</button>
+            </div>
+        </div>
+
+        <!-- My Uploads Tab -->
+        <div id="uploads-content" class="tab-content">
+            <div class="uploads-list">
+                <h2>Your Uploads</h2>
+                <div id="uploadsList">No uploads yet.</div>
+            </div>
+        </div>
+
+        <!-- Goals Tab -->
+        <div id="goals-content" class="tab-content">
+            <div class="upload-section">
+                <h2>Goal Setting</h2>
+                <p style="color: #64748b; margin-bottom: 1.5rem;">Set personal or team goals. This is a simple demo connected to localStorage.</p>
+                
+                <div class="form-group">
+                    <label for="goalText">Goal</label>
+                    <input id="goalText" placeholder="E.g., Finish module X by date" />
+                </div>
+
+                <button id="saveGoal" class="btn-upload">Save Goal</button>
+            </div>
+
+            <div class="uploads-list" style="margin-top: 2rem;">
+                <h2>Saved Goals</h2>
+                <ul id="goalsList" style="list-style: none; padding: 0;">
+                    <li style="padding: 1rem; color: #64748b;">No goals yet.</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // Check session
+        const session = JSON.parse(localStorage.getItem('wpp_session') || 'null');
+        if (!session || session.role !== 'employee') {
+            alert('Please log in as an employee.');
+            location.href = 'login.html';
+        }
+
+        // Update header with session info
+        document.getElementById('userName').textContent = session.name || 'Employee';
+        document.getElementById('userId').textContent = session.employeeId || 'EMP-2024-XXXX';
+        document.getElementById('userAvatar').textContent = (session.name || 'E').substring(0, 2).toUpperCase();
+        document.getElementById('roleBadge').textContent = session.userRole === 'hq-staff' ? 'HQ Staff' : 'Field Staff';
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('wpp_session');
+            location.href = 'login.html';
+        });
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-content`).classList.add('active');
+        }
+
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                switchTab(this.dataset.tab);
+            });
+        });
+
+        // Performance Chart
+        const perfCtx = document.getElementById('performanceChart').getContext('2d');
+        new Chart(perfCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Your Score',
+                    data: [72, 78, 85, 88, 92, 89],
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Target',
+                    data: [80, 80, 85, 85, 90, 90],
+                    borderColor: '#10b981',
+                    borderDash: [5, 5],
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Task Chart
+        const taskCtx = document.getElementById('taskChart').getContext('2d');
+        new Chart(taskCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'In Progress', 'Pending', 'Overdue'],
+                datasets: [{
+                    data: [145, 23, 8, 3],
+                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Upload functionality
+        const fileInput = document.getElementById('fileInput');
+        const noteInput = document.getElementById('note');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const list = document.getElementById('uploadsList');
+
+        function renderList() {
+            const files = window._wpp.readFiles().filter(f => f.uploader === session.name);
+            if (files.length === 0) {
+                list.innerHTML = '<div style="color: #64748b;">No uploads yet.</div>';
+                return;
+            }
+            const rows = files.map(f => `
+                <tr>
+                    <td>${escapeHtml(f.name)}</td>
+                    <td>${escapeHtml(f.note || '')}</td>
+                    <td>${new Date(f.uploadedAt).toLocaleString()}</td>
+                    <td><button class="btn-download" onclick="window._wpp.downloadFile('${f.id}')">Download</button></td>
+                </tr>
+            `).join('');
+            list.innerHTML = '<table><thead><tr><th>File</th><th>Note</th><th>Uploaded</th><th>Action</th></tr></thead><tbody>' + rows + '</tbody></table>';
+        }
+
+        uploadBtn.addEventListener('click', () => {
+            const files = fileInput.files;
+            if (!files || files.length === 0) return alert('Please choose at least one file.');
+            const note = noteInput.value.trim();
+            const existing = window._wpp.readFiles();
+            const promises = Array.from(files).map(f => {
+                return new Promise((res, rej) => {
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        const base64 = ev.target.result;
+                        const item = {
+                            id: 'f_' + Math.random().toString(36).slice(2, 9),
+                            name: f.name,
+                            uploader: session.name,
+                            note,
+                            type: f.type,
+                            data: base64,
+                            uploadedAt: new Date().toISOString(),
+                            verified: false
+                        };
+                        existing.push(item);
+                        res();
+                    };
+                    reader.onerror = rej;
+                    reader.readAsDataURL(f);
+                });
+            });
+
+            Promise.all(promises).then(() => {
+                window._wpp.writeFiles(existing);
+                fileInput.value = '';
+                noteInput.value = '';
+                renderList();
+                alert('Upload saved locally. HR can view it in Admin Dashboard.');
+            }).catch(err => {
+                console.error(err);
+                alert('Upload failed: ' + err);
+            });
+        });
+
+        // Goals functionality
+        const goalText = document.getElementById('goalText');
+        const saveGoal = document.getElementById('saveGoal');
+        const goalsList = document.getElementById('goalsList');
+
+        function renderGoals() {
+            const gs = window._wpp.readGoals();
+            if (gs.length === 0) {
+                goalsList.innerHTML = '<li style="padding: 1rem; color: #64748b;">No goals yet.</li>';
+            } else {
+                goalsList.innerHTML = gs.map(g => `<li style="padding: 1rem; border-bottom: 1px solid #e2e8f0;"><strong>${escapeHtml(g.text)}</strong> <span style="color: #64748b; font-size: 0.85rem;">(${new Date(g.createdAt).toLocaleString()})</span></li>`).join('');
+            }
+        }
+
+        saveGoal.addEventListener('click', () => {
+            const text = goalText.value.trim();
+            if (!text) return alert('Enter a goal');
+            const gs = window._wpp.readGoals();
+            gs.push({ text, createdAt: new Date().toISOString() });
+            window._wpp.writeGoals(gs);
+            goalText.value = '';
+            renderGoals();
+        });
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"]/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+            }[c]));
+        }
+
+        // Initialize
+        renderList();
+        renderGoals();
+    </script>
+</body>
+</html>
